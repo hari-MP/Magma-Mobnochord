@@ -62,7 +62,11 @@ const levels = {
         targetRatio: 33.33,
         ratioText: "1 : 2",
         timerEnabled: false,
-        fog: false
+        timerSeconds: 0,
+        fog: false,
+        ventEnabled: false,
+        ventSpeed: 0,
+        tolerance: 3
     },
 
     2: {
@@ -70,9 +74,51 @@ const levels = {
         targetRatio: 40,
         ratioText: "2 : 3",
         timerEnabled: true,
-        fog: true
+        timerSeconds: 48,
+        fog: true,
+        ventEnabled: true,
+        ventSpeed: 2,
+        tolerance: 3
+    },
+
+    3: {
+        name: "THE EMBER GALLERY",
+        targetRatio: 42.86,
+        ratioText: "3 : 4",
+        timerEnabled: true,
+        timerSeconds: 42,
+        fog: true,
+        ventEnabled: true,
+        ventSpeed: 2.6,
+        tolerance: 2.7
+    },
+
+    4: {
+        name: "THE CINDER CHASM",
+        targetRatio: 44.44,
+        ratioText: "4 : 5",
+        timerEnabled: true,
+        timerSeconds: 36,
+        fog: true,
+        ventEnabled: true,
+        ventSpeed: 3.2,
+        tolerance: 2.3
+    },
+
+    5: {
+        name: "THE FINAL OVERTONE",
+        targetRatio: 41.67,
+        ratioText: "5 : 7",
+        timerEnabled: true,
+        timerSeconds: 30,
+        fog: true,
+        ventEnabled: true,
+        ventSpeed: 4,
+        tolerance: 1.8
     }
 };
+
+const TOTAL_LEVELS = Object.keys(levels).length;
 
 // ==========================================
 // ENVIRONMENT
@@ -151,6 +197,14 @@ window.addEventListener("keydown", function (event) {
         event.preventDefault();
     }
 
+    if (puzzleOpen && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        sliderValue = Math.max(
+            0,
+            Math.min(100, sliderValue + (event.key === "ArrowRight" ? 1 : -1))
+        );
+        return;
+    }
+
     // Jump
     if (
         event.key.toLowerCase() === "w" ||
@@ -167,6 +221,7 @@ window.addEventListener("keydown", function (event) {
 
     // Confirm puzzle
     if (event.key === "Enter" && puzzleOpen) {
+        event.preventDefault();
         checkPuzzle();
     }
 
@@ -185,6 +240,12 @@ window.addEventListener("keydown", function (event) {
 window.addEventListener("keyup", function (event) {
     keys[event.key.toLowerCase()] = false;
 });
+
+const restartButton = document.getElementById("restartButton");
+
+if (restartButton) {
+    restartButton.addEventListener("click", restartGame);
+}
 
 // ==========================================
 // PLAYER MOVEMENT
@@ -287,12 +348,11 @@ function interact() {
     if (distance < 90 && !puzzleSolved) {
 
         puzzleOpen = true;
-
-        if (currentLevel === 1) {
-            showMessage("Align the string to the 1 : 2 ratio.");
-        } else {
-            showMessage("Align the string to the 2 : 3 ratio!");
-        }
+        showMessage(
+            "Align the string to the " +
+            levels[currentLevel].ratioText +
+            " ratio."
+        );
     }
 }
 
@@ -368,7 +428,7 @@ function checkPuzzle() {
 
     const difference = Math.abs(sliderValue - target);
 
-    if (difference <= 3) {
+    if (difference <= levels[currentLevel].tolerance) {
 
         puzzleSolved = true;
         puzzleOpen = false;
@@ -607,10 +667,13 @@ function drawPlayer() {
 
 function updateVent() {
 
-    if (currentLevel !== 2 || gameState !== "playing") {
+    const level = levels[currentLevel];
+
+    if (!level.ventEnabled || gameState !== "playing") {
         return;
     }
 
+    vent.speed = level.ventSpeed;
     vent.x += vent.speed * vent.direction;
 
     if (vent.x > 650) {
@@ -629,7 +692,7 @@ function updateVent() {
 
 function drawVent() {
 
-    if (currentLevel !== 2) return;
+    if (!levels[currentLevel].ventEnabled) return;
 
     ctx.fillStyle = "#25232b";
 
@@ -671,7 +734,7 @@ function drawVent() {
 
 function drawFog() {
 
-    if (currentLevel !== 2) return;
+    if (!levels[currentLevel].fog) return;
 
     const fogGradient = ctx.createLinearGradient(
         300, 0, 850, 0
@@ -704,7 +767,7 @@ function drawHUD() {
     );
 
     drawText(
-        "LEVEL " + currentLevel + " : " + levels[currentLevel].name,
+        "LEVEL " + currentLevel + "/" + TOTAL_LEVELS + " : " + levels[currentLevel].name,
         30,
         65,
         13
@@ -718,7 +781,7 @@ function drawHUD() {
         puzzleSolved ? "#80ff9a" : "#ff8b70"
     );
 
-    if (currentLevel === 2) {
+    if (levels[currentLevel].timerEnabled) {
 
         drawText(
             "TIME: " + Math.ceil(timer) + "s",
@@ -758,8 +821,10 @@ function drawPuzzle() {
         "#ffbd55"
     );
 
+    const targetRatio = levels[currentLevel].targetRatio;
     drawText(
-        "Target Ratio: " + levels[currentLevel].ratioText,
+        "Target Ratio: " + levels[currentLevel].ratioText +
+        " (" + targetRatio.toFixed(1) + "%)",
         350,
         240,
         20
@@ -768,6 +833,11 @@ function drawPuzzle() {
     // Slider line
     ctx.fillStyle = "#827078";
     ctx.fillRect(330, 315, 300, 8);
+
+    // Target marker
+    const targetX = 330 + (targetRatio / 100) * 300;
+    ctx.fillStyle = "#fff0c7";
+    ctx.fillRect(targetX - 2, 302, 4, 34);
 
     // Slider position
     const sliderX = 330 + (sliderValue / 100) * 300;
@@ -788,10 +858,10 @@ function drawPuzzle() {
     );
 
     drawText(
-        "Drag the slider, then press ENTER",
-        330,
+        "Use \u2190 / \u2192 or drag; ENTER confirms",
+        300,
         385,
-        15,
+        14,
         "#d6c6bc"
     );
 }
@@ -808,24 +878,22 @@ function checkExit() {
 
     if (player.x + player.width >= 850) {
 
-        if (currentLevel === 1) {
-
-            currentLevel = 2;
-
-            startLevelTwo();
-
+        if (currentLevel < TOTAL_LEVELS) {
+            startLevel(currentLevel + 1);
         } else {
-
             gameState = "won";
         }
     }
 }
 
 // ==========================================
-// LEVEL TWO SETUP
+// LEVEL SETUP
 // ==========================================
 
-function startLevelTwo() {
+function startLevel(levelNumber) {
+
+    currentLevel = levelNumber;
+    const level = levels[currentLevel];
 
     player.x = 100;
     player.y = 380;
@@ -838,12 +906,16 @@ function startLevelTwo() {
 
     sliderValue = 50;
 
-    timer = 48;
+    timer = level.timerSeconds;
 
     vent.x = 500;
     vent.direction = 1;
+    vent.speed = level.ventSpeed;
 
-    showMessage("Level 2: The Crusting Passage. Watch the moving vent!");
+    showMessage(
+        "Level " + currentLevel + ": " + level.name +
+        (level.ventEnabled ? ". Watch the moving vent!" : ".")
+    );
 }
 
 // ==========================================
@@ -860,26 +932,8 @@ function loseGame(reason) {
 
 function restartGame() {
 
-    currentLevel = 1;
-
     gameState = "playing";
-
-    player.x = 100;
-    player.y = 380;
-    player.velocityY = 0;
-
-    puzzleOpen = false;
-    puzzleSolved = false;
-
-    bridge.active = false;
-
-    sliderValue = 50;
-
-    timer = 48;
-
-    vent.x = 500;
-    vent.direction = 1;
-
+    startLevel(1);
     showMessage("Game restarted! Find the monochord.");
 }
 
@@ -897,12 +951,7 @@ function update(deltaTime) {
 
     checkExit();
 
-    // Level 2 timer
-    if (
-        currentLevel === 2 &&
-        levels[2].timerEnabled &&
-        !puzzleSolved
-    ) {
+    if (levels[currentLevel].timerEnabled && !puzzleSolved) {
 
         timer -= deltaTime / 1000;
 
@@ -969,7 +1018,7 @@ function draw() {
 
         drawOverlay(
             "YOU COMPLETED MAGMA MONOCHORD!",
-            "Both volcanic chambers have been conquered.",
+            "All five volcanic chambers have been conquered.",
             "Press R to play again."
         );
     }
