@@ -35,11 +35,14 @@ let draggingSlider = false;
 let timer = 48;
 let lastTime = 0;
 let audioContext = null;
+let masterGain = null;
 let soundEnabled = true;
+let soundVolume = 0.65;
 let lastSliderSound = 0;
 
 const soundButton = document.getElementById("soundButton");
 const soundLabel = document.getElementById("soundLabel");
+const volumeControl = document.getElementById("volumeControl");
 const pauseButton = document.getElementById("pauseButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const gameStatus = document.getElementById("gameStatus");
@@ -65,6 +68,9 @@ function playTone(frequency, duration, type, delay, volume, endFrequency) {
 
     if (!audioContext) {
         audioContext = new AudioContextConstructor();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = soundVolume;
+        masterGain.connect(audioContext.destination);
     }
 
     if (audioContext.state === "suspended") {
@@ -87,7 +93,7 @@ function playTone(frequency, duration, type, delay, volume, endFrequency) {
     gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+    gain.connect(masterGain);
     oscillator.start(start);
     oscillator.stop(start + duration);
 }
@@ -414,6 +420,13 @@ function toggleSound() {
 }
 
 soundButton.addEventListener("click", toggleSound);
+
+volumeControl.addEventListener("input", function () {
+    soundVolume = Number(volumeControl.value) / 100;
+    if (masterGain) {
+        masterGain.gain.setTargetAtTime(soundVolume, audioContext.currentTime, 0.025);
+    }
+});
 
 const gameFrame = document.querySelector(".game-frame");
 fullscreenButton.disabled = !document.fullscreenEnabled ||
