@@ -792,34 +792,63 @@ function drawPlatforms() {
 
 function drawConsole() {
 
-    ctx.fillStyle = "#51434a";
+    const glow = ctx.createRadialGradient(console.x + 28, console.y + 16, 2, console.x + 28, console.y + 16, 48);
+    glow.addColorStop(0, "rgba(255, 184, 70, 0.32)");
+    glow.addColorStop(1, "rgba(255, 184, 70, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(console.x - 20, console.y - 20, 95, 95);
 
+    ctx.fillStyle = "#241f27";
     ctx.fillRect(
-        console.x,
-        console.y,
-        console.width,
-        console.height
+        console.x - 3,
+        console.y + 4,
+        console.width + 6,
+        console.height - 2
     );
 
-    ctx.fillStyle = "#ffb52e";
-
+    const consoleStone = ctx.createLinearGradient(console.x, console.y, console.x + console.width, console.y + console.height);
+    consoleStone.addColorStop(0, "#78605b");
+    consoleStone.addColorStop(0.45, "#4d3b3e");
+    consoleStone.addColorStop(1, "#302a33");
+    ctx.fillStyle = consoleStone;
     ctx.fillRect(
         console.x + 8,
-        console.y + 10,
+        console.y + 7,
         console.width - 16,
-        7
+        45
     );
 
-    drawText("E", console.x + 20, console.y - 10, 15, "#ffffff");
-
-    // Decorative monochord string
-    ctx.strokeStyle = "#ffd477";
+    ctx.strokeStyle = "#b58b70";
     ctx.lineWidth = 2;
+    ctx.strokeRect(console.x + 11, console.y + 10, console.width - 22, 38);
+
+    ctx.fillStyle = "#211a20";
+    ctx.fillRect(console.x + 13, console.y + 14, console.width - 26, 28);
+    ctx.fillStyle = "#ffb52e";
+    ctx.fillRect(console.x + 14, console.y + 17, console.width - 28, 4);
+    ctx.fillStyle = "#ffe4a0";
+    ctx.fillRect(console.x + 17, console.y + 18, console.width - 34, 1);
+
+    ctx.fillStyle = "#d18c4f";
+    ctx.fillRect(console.x + 9, console.y + 32, 4, 10);
+    ctx.fillRect(console.x + console.width - 13, console.y + 32, 4, 10);
+    ctx.strokeStyle = "#ffe0a0";
+    ctx.lineWidth = 1.5;
 
     ctx.beginPath();
-    ctx.moveTo(console.x + 5, console.y + 35);
-    ctx.lineTo(console.x + 50, console.y + 35);
+    ctx.moveTo(console.x + 11, console.y + 36);
+    ctx.quadraticCurveTo(console.x + 28, console.y + 33, console.x + 44, console.y + 36);
     ctx.stroke();
+
+    ctx.fillStyle = "#edb85a";
+    for (let bolt = 0; bolt < 4; bolt++) {
+        ctx.beginPath();
+        ctx.arc(console.x + 5 + (bolt % 2) * 45, console.y + 12 + Math.floor(bolt / 2) * 38, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.fillStyle = "#f3d9b2";
+    drawText("E", console.x + 22, console.y - 8, 12, "#fff0cd");
 }
 
 // ==========================================
