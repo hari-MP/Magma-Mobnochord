@@ -1450,6 +1450,17 @@ function togglePause() {
     }
 }
 
+let pausedByVisibility = false;
+document.addEventListener("visibilitychange", function () {
+    if (document.hidden && gameState === "playing") {
+        pausedByVisibility = true;
+        togglePause();
+    } else if (!document.hidden && pausedByVisibility) {
+        pausedByVisibility = false;
+        togglePause();
+    }
+});
+
 // ==========================================
 // GAME UPDATE
 // ==========================================
