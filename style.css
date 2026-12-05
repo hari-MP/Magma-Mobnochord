@@ -94,7 +94,7 @@ h1 span { color: var(--orange); }
   background: #17151a;
   box-shadow: 0 24px 70px rgba(0,0,0,.52), 0 0 45px rgba(255, 99, 40, .1);
 }
-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; }
 .below-game {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);

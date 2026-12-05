@@ -495,7 +495,7 @@ function updateSlider(mouseX) {
     playSliderNote();
 }
 
-canvas.addEventListener("mousedown", function (event) {
+canvas.addEventListener("pointerdown", function (event) {
 
     if (!puzzleOpen) return;
 
@@ -508,11 +508,12 @@ canvas.addEventListener("mousedown", function (event) {
         mouse.y <= 370
     ) {
         draggingSlider = true;
+        canvas.setPointerCapture(event.pointerId);
         updateSlider(mouse.x);
     }
 });
 
-canvas.addEventListener("mousemove", function (event) {
+canvas.addEventListener("pointermove", function (event) {
 
     if (draggingSlider && puzzleOpen) {
 
@@ -521,7 +522,11 @@ canvas.addEventListener("mousemove", function (event) {
     }
 });
 
-window.addEventListener("mouseup", function () {
+window.addEventListener("pointerup", function () {
+    draggingSlider = false;
+});
+
+window.addEventListener("pointercancel", function () {
     draggingSlider = false;
 });
 
