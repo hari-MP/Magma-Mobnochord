@@ -99,7 +99,7 @@ canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; 
 .touch-controls { display: none; }
 .below-game {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
+  grid-template-columns: minmax(0, 1fr) minmax(135px, 190px) minmax(120px, 150px);
   align-items: center;
   gap: 24px;
   margin-top: 13px;
@@ -130,6 +130,9 @@ canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; 
 }
 .progress-label strong { color: var(--gold); font-weight: 500; }
 .progress-track { height: 5px; overflow: hidden; border-radius: 5px; background: #393035; }
+.timer-card[hidden] { display: none; }
+.timer-card.urgent .progress-label strong { color: #ff765f; }
+.timer-card.urgent .progress-track span { background: linear-gradient(90deg, #ed4936, #ffae58); }
 .progress-track span {
   display: block;
   width: 20%;

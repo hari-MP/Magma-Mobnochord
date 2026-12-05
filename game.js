@@ -45,8 +45,13 @@ const gameStatus = document.getElementById("gameStatus");
 const levelValue = document.getElementById("levelValue");
 const levelProgress = document.getElementById("levelProgress");
 const levelProgressFill = document.getElementById("levelProgressFill");
+const timerCard = document.getElementById("timerCard");
+const timerValue = document.getElementById("timerValue");
+const timerProgress = document.getElementById("timerProgress");
+const timerProgressFill = document.getElementById("timerProgressFill");
 const touchControls = document.getElementById("touchControls");
 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+let displayedTimer = null;
 
 function updateSoundButton() {
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
@@ -113,9 +118,26 @@ function playSliderNote() {
 
 function updateLevelProgress() {
     const progress = (currentLevel / TOTAL_LEVELS) * 100;
+    const level = levels[currentLevel];
     levelValue.textContent = String(currentLevel).padStart(2, "0") + " / " + String(TOTAL_LEVELS).padStart(2, "0");
     levelProgress.setAttribute("aria-valuenow", String(currentLevel));
     levelProgressFill.style.width = progress + "%";
+    timerCard.hidden = !level.timerEnabled;
+    timerProgress.setAttribute("aria-valuemax", String(level.timerSeconds || 1));
+}
+
+function updateTimerDisplay() {
+    if (!levels[currentLevel].timerEnabled) return;
+
+    const remaining = Math.max(0, Math.ceil(timer));
+    if (remaining === displayedTimer) return;
+    displayedTimer = remaining;
+
+    const total = levels[currentLevel].timerSeconds;
+    timerValue.textContent = remaining + "s";
+    timerProgress.setAttribute("aria-valuenow", String(remaining));
+    timerProgressFill.style.width = (remaining / total * 100) + "%";
+    timerCard.classList.toggle("urgent", remaining <= 10);
 }
 
 // ==========================================
@@ -1333,6 +1355,8 @@ function startLevel(levelNumber) {
     sliderValue = 50;
 
     timer = level.timerSeconds;
+    displayedTimer = null;
+    updateTimerDisplay();
 
     vent.x = 500;
     vent.direction = 1;
@@ -1402,6 +1426,7 @@ function update(deltaTime) {
             timer = 0;
             loseGame("Time is up! Restart and try again.");
         }
+        updateTimerDisplay();
     }
 
     if (messageTimer > 0) {
