@@ -96,6 +96,7 @@ h1 span { color: var(--orange); }
   box-shadow: 0 24px 70px rgba(0,0,0,.52), 0 0 45px rgba(255, 99, 40, .1);
 }
 canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; }
+.touch-controls { display: none; }
 .below-game {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
@@ -198,6 +199,27 @@ footer {
   .sound-button, .pause-button, .restart-button { gap: 5px; padding: 0 8px; }
   .sound-button { font-size: 0; }
   .sound-icon { font-size: 17px; }
+}
+@media (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .touch-controls button {
+    min-width: 54px;
+    min-height: 46px;
+    border: 1px solid rgba(255, 195, 107, .3);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #30242a, #201a20);
+    color: #ffe8d6;
+    font: 600 12px Inter, sans-serif;
+    touch-action: none;
+    user-select: none;
+  }
+  .touch-controls button:active { background: #713c2e; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -44,6 +44,7 @@ const gameStatus = document.getElementById("gameStatus");
 const levelValue = document.getElementById("levelValue");
 const levelProgress = document.getElementById("levelProgress");
 const levelProgressFill = document.getElementById("levelProgressFill");
+const touchControls = document.getElementById("touchControls");
 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
 
 function updateSoundButton() {
@@ -341,6 +342,33 @@ window.addEventListener("keyup", function (event) {
 window.addEventListener("blur", function () {
     keys = {};
 });
+
+touchControls.addEventListener("pointerdown", function (event) {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    const action = button.dataset.action;
+
+    if (action === "left" || action === "right") {
+        keys[action === "left" ? "a" : "d"] = true;
+    } else if (action === "jump") {
+        jump();
+    } else if (action === "interact") {
+        interact();
+    }
+});
+
+function releaseTouchControl(event) {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+    if (button.dataset.action === "left") keys.a = false;
+    if (button.dataset.action === "right") keys.d = false;
+}
+
+touchControls.addEventListener("pointerup", releaseTouchControl);
+touchControls.addEventListener("pointercancel", releaseTouchControl);
 
 const restartButton = document.getElementById("restartButton");
 
