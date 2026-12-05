@@ -729,8 +729,11 @@ function drawPlatforms() {
 
     for (const platform of platforms) {
 
-        ctx.fillStyle = "#34313a";
-
+        const stone = ctx.createLinearGradient(0, platform.y, 0, platform.y + platform.height);
+        stone.addColorStop(0, "#52404a");
+        stone.addColorStop(0.18, "#393039");
+        stone.addColorStop(1, "#211e27");
+        ctx.fillStyle = stone;
         ctx.fillRect(
             platform.x,
             platform.y,
@@ -738,13 +741,47 @@ function drawPlatforms() {
             platform.height
         );
 
-        ctx.fillStyle = "#62545a";
+        ctx.beginPath();
+        ctx.moveTo(platform.x, platform.y + 8);
+        for (let offset = 0; offset <= platform.width; offset += 28) {
+            const ridge = platform.y + 3 + Math.sin(offset * 0.075 + platform.x) * 2;
+            ctx.lineTo(Math.min(platform.x + offset, platform.x + platform.width), ridge);
+        }
+        ctx.lineTo(platform.x + platform.width, platform.y + 12);
+        ctx.lineTo(platform.x, platform.y + 12);
+        ctx.closePath();
+        ctx.fillStyle = "#80645c";
+        ctx.fill();
 
+        ctx.strokeStyle = "rgba(227, 155, 103, 0.48)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(platform.x, platform.y + 12);
+        ctx.lineTo(platform.x + platform.width, platform.y + 12);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(139, 112, 111, 0.34)";
+        ctx.lineWidth = 2;
+        for (let seam = 0; seam < platform.width; seam += 58) {
+            const seamX = platform.x + seam + 25;
+            ctx.beginPath();
+            ctx.moveTo(seamX, platform.y + 27);
+            ctx.lineTo(seamX - 7, platform.y + 39);
+            ctx.lineTo(seamX + 3, platform.y + 46);
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(210, 149, 104, 0.28)";
+        for (let fleck = 0; fleck < platform.width; fleck += 37) {
+            ctx.fillRect(platform.x + fleck + 9, platform.y + 22 + (fleck % 3) * 7, 7, 2);
+        }
+
+        ctx.fillStyle = "rgba(17, 15, 20, 0.34)";
         ctx.fillRect(
             platform.x,
-            platform.y,
+            platform.y + platform.height - 8,
             platform.width,
-            9
+            8
         );
     }
 }
