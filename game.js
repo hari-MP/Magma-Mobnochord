@@ -41,6 +41,7 @@ let lastSliderSound = 0;
 const soundButton = document.getElementById("soundButton");
 const soundLabel = document.getElementById("soundLabel");
 const pauseButton = document.getElementById("pauseButton");
+const fullscreenButton = document.getElementById("fullscreenButton");
 const gameStatus = document.getElementById("gameStatus");
 const levelValue = document.getElementById("levelValue");
 const levelProgress = document.getElementById("levelProgress");
@@ -408,6 +409,32 @@ soundButton.addEventListener("click", function () {
     if (soundEnabled) playSound("success");
 });
 
+const gameFrame = document.querySelector(".game-frame");
+fullscreenButton.disabled = !document.fullscreenEnabled ||
+    !gameFrame.requestFullscreen ||
+    !document.exitFullscreen;
+
+function updateFullscreenButton() {
+    const isFullscreen = document.fullscreenElement === gameFrame;
+    const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+    fullscreenButton.setAttribute("aria-label", label);
+    fullscreenButton.setAttribute("title", label);
+}
+
+fullscreenButton.addEventListener("click", function () {
+    if (document.fullscreenElement === gameFrame) {
+        document.exitFullscreen().catch(function (error) {
+            console.error("Could not exit fullscreen:", error);
+        });
+    } else {
+        gameFrame.requestFullscreen().catch(function (error) {
+            console.error("Could not enter fullscreen:", error);
+        });
+    }
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+updateFullscreenButton();
 updateSoundButton();
 // ==========================================
 // PLAYER MOVEMENT
