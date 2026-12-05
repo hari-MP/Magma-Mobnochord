@@ -24,6 +24,7 @@ let keys = {};
 
 let message = "Explore the cave and find the monochord!";
 let messageTimer = 240;
+let contextHint = null;
 
 let puzzleOpen = false;
 let puzzleSolved = false;
@@ -247,6 +248,7 @@ let vent = {
 function showMessage(text) {
     message = text;
     messageTimer = 240;
+    contextHint = null;
     gameStatus.textContent = text;
 }
 
@@ -493,6 +495,21 @@ function interact() {
             levels[currentLevel].ratioText +
             " ratio."
         );
+    }
+}
+
+function updateContextHint() {
+    if (gameState !== "playing" || puzzleOpen || puzzleSolved || messageTimer > 0) return;
+
+    const distance = Math.abs(
+        (player.x + player.width / 2) -
+        (console.x + console.width / 2)
+    );
+    const nextHint = distance < 90 ? "Press E or tap Tune to align the monochord." : "";
+
+    if (nextHint !== contextHint) {
+        contextHint = nextHint;
+        gameStatus.textContent = nextHint || "Solve each resonance puzzle, activate the bridge, and reach the exit to advance.";
     }
 }
 
@@ -1390,6 +1407,8 @@ function update(deltaTime) {
     if (messageTimer > 0) {
         messageTimer--;
     }
+
+    updateContextHint();
 }
 
 // ==========================================
