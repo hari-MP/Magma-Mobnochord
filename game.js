@@ -555,36 +555,103 @@ function checkPuzzle() {
 // DRAW ENVIRONMENT
 // ==========================================
 
+function drawRockLayer(points, color) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let index = 1; index < points.length; index++) {
+        ctx.lineTo(points[index][0], points[index][1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
 function drawBackground() {
 
-    const gradient = ctx.createLinearGradient(
-        0, 0, 0, HEIGHT
-    );
-
+    const time = Date.now() / 1000;
+    const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
     gradient.addColorStop(0, "#160d20");
-    gradient.addColorStop(0.6, "#32151b");
-    gradient.addColorStop(1, "#5a2010");
-
+    gradient.addColorStop(0.58, "#30171c");
+    gradient.addColorStop(1, "#713019");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    // Background volcanic rocks
-    ctx.fillStyle = "#21141b";
+    const glow = ctx.createRadialGradient(515, 350, 8, 515, 350, 310);
+    glow.addColorStop(0, "rgba(255, 91, 24, 0.3)");
+    glow.addColorStop(1, "rgba(255, 91, 24, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(200, 80, 620, 370);
 
+    drawRockLayer([
+        [0, 328], [72, 269], [116, 281], [185, 212], [235, 270],
+        [320, 188], [386, 257], [452, 231], [520, 285], [595, 208],
+        [657, 253], [734, 194], [809, 267], [883, 209], [960, 257],
+        [960, 430], [0, 430]
+    ], "#25171d");
+
+    drawRockLayer([
+        [0, 357], [0, 324], [65, 305], [122, 329], [190, 273],
+        [253, 327], [323, 289], [385, 335], [449, 289], [508, 326],
+        [575, 276], [640, 321], [715, 285], [774, 334], [842, 287],
+        [914, 329], [960, 302], [960, 430], [0, 430]
+    ], "#382027");
+
+    const volcano = ctx.createLinearGradient(440, 205, 610, 380);
+    volcano.addColorStop(0, "#594047");
+    volcano.addColorStop(0.45, "#352329");
+    volcano.addColorStop(1, "#25191f");
+    drawRockLayer([
+        [365, 370], [407, 326], [436, 299], [464, 253], [482, 227],
+        [499, 253], [532, 286], [566, 310], [612, 370]
+    ], "#302027");
     ctx.beginPath();
-    ctx.moveTo(0, 300);
-    ctx.lineTo(100, 220);
-    ctx.lineTo(210, 290);
-    ctx.lineTo(350, 190);
-    ctx.lineTo(480, 280);
-    ctx.lineTo(620, 200);
-    ctx.lineTo(760, 280);
-    ctx.lineTo(880, 190);
-    ctx.lineTo(960, 260);
-    ctx.lineTo(960, 430);
-    ctx.lineTo(0, 430);
+    ctx.moveTo(365, 370);
+    ctx.lineTo(464, 253);
+    ctx.lineTo(482, 227);
+    ctx.lineTo(499, 253);
+    ctx.lineTo(532, 286);
+    ctx.lineTo(566, 310);
+    ctx.lineTo(612, 370);
     ctx.closePath();
+    ctx.fillStyle = volcano;
     ctx.fill();
+
+    ctx.strokeStyle = "rgba(206, 112, 76, 0.25)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(424, 335);
+    ctx.lineTo(459, 300);
+    ctx.lineTo(473, 278);
+    ctx.moveTo(544, 326);
+    ctx.lineTo(520, 305);
+    ctx.stroke();
+
+    const craterGlow = ctx.createRadialGradient(485, 258, 2, 485, 258, 55);
+    craterGlow.addColorStop(0, "rgba(255, 189, 84, 0.8)");
+    craterGlow.addColorStop(0.24, "rgba(255, 87, 30, 0.45)");
+    craterGlow.addColorStop(1, "rgba(255, 87, 30, 0)");
+    ctx.fillStyle = craterGlow;
+    ctx.fillRect(420, 200, 140, 120);
+    ctx.fillStyle = "#25151a";
+    ctx.beginPath();
+    ctx.ellipse(483, 252, 22, 7, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(45, 28, 37, 0.56)";
+    for (let puff = 0; puff < 5; puff++) {
+        const drift = Math.sin(time * 0.18 + puff) * 8;
+        const rise = (time * 5 + puff * 22) % 70;
+        ctx.beginPath();
+        ctx.ellipse(483 + drift, 235 - rise, 15 + puff * 2, 11 + puff, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    drawRockLayer([
+        [0, 402], [75, 384], [128, 397], [202, 365], [274, 399],
+        [345, 379], [410, 402], [483, 378], [552, 399], [626, 372],
+        [700, 403], [776, 376], [845, 398], [918, 373], [960, 391],
+        [960, 430], [0, 430]
+    ], "#20171d");
 }
 
 // ==========================================
@@ -593,20 +660,63 @@ function drawBackground() {
 
 function drawLava() {
 
-    ctx.fillStyle = "#e84b0c";
-
+    const time = Date.now() / 1000;
+    const lava = ctx.createLinearGradient(0, 430, 0, HEIGHT);
+    lava.addColorStop(0, "#ff9b35");
+    lava.addColorStop(0.16, "#ff571c");
+    lava.addColorStop(0.55, "#d52d12");
+    lava.addColorStop(1, "#762014");
+    ctx.fillStyle = lava;
     ctx.fillRect(350, 430, 350, 110);
 
-    // Lava glow
-    ctx.fillStyle = "#ff8c24";
+    ctx.save();
+    ctx.shadowColor = "#ff7130";
+    ctx.shadowBlur = 20;
+    ctx.strokeStyle = "rgba(255, 191, 82, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(350, 438);
+    for (let x = 350; x <= 700; x += 35) {
+        ctx.lineTo(x, 436 + Math.sin(time * 1.8 + x * 0.025) * 4);
+    }
+    ctx.stroke();
+    ctx.restore();
 
-    for (let i = 0; i < 7; i++) {
-
-        const x = 365 + i * 50;
-        const y = 445 + Math.sin(Date.now() / 250 + i) * 8;
-
+    ctx.fillStyle = "rgba(73, 31, 28, 0.72)";
+    const crust = [
+        [[354, 440], [380, 434], [404, 442], [398, 452], [367, 451]],
+        [[422, 434], [446, 438], [459, 449], [447, 456], [423, 449]],
+        [[584, 439], [615, 433], [641, 442], [633, 451], [598, 450]],
+        [[658, 436], [683, 440], [698, 446], [691, 456], [663, 451]]
+    ];
+    crust.forEach(function (plate) {
         ctx.beginPath();
-        ctx.ellipse(x, y, 20, 6, 0, 0, Math.PI * 2);
+        ctx.moveTo(plate[0][0], plate[0][1]);
+        for (let point = 1; point < plate.length; point++) {
+            ctx.lineTo(plate[point][0], plate[point][1]);
+        }
+        ctx.closePath();
+        ctx.fill();
+    });
+
+    ctx.lineWidth = 2;
+    for (let stream = 0; stream < 4; stream++) {
+        const x = 385 + stream * 78;
+        const drift = Math.sin(time * 1.2 + stream) * 9;
+        ctx.strokeStyle = stream % 2 ? "rgba(255, 183, 63, 0.6)" : "rgba(255, 103, 30, 0.75)";
+        ctx.beginPath();
+        ctx.moveTo(x, 460);
+        ctx.bezierCurveTo(x + drift, 480, x - drift, 505, x + drift * 0.4, 535);
+        ctx.stroke();
+    }
+
+    for (let ember = 0; ember < 12; ember++) {
+        const x = 365 + ((ember * 67 + time * (14 + ember % 4)) % 320);
+        const y = 418 - ((time * (18 + ember % 3) + ember * 27) % 95);
+        const size = ember % 3 === 0 ? 2.5 : 1.5;
+        ctx.fillStyle = ember % 2 ? "rgba(255, 166, 65, 0.8)" : "rgba(255, 92, 35, 0.72)";
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
     }
 }
@@ -722,52 +832,103 @@ function drawBridge() {
 
 function drawPlayer() {
 
-    // Body
-    ctx.fillStyle = "#e8e0d5";
+    const x = player.x;
+    const y = player.y;
 
-    ctx.fillRect(
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
-
-    // Head
-    ctx.fillStyle = "#f0c9a5";
-
+    ctx.fillStyle = "rgba(15, 10, 13, 0.35)";
     ctx.beginPath();
-
-    ctx.arc(
-        player.x + 14,
-        player.y + 7,
-        10,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.ellipse(x + 14, y + 42, 16, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eyes
-    ctx.fillStyle = "#21151a";
+    ctx.fillStyle = "#49352f";
+    ctx.fillRect(x + 22, y + 17, 8, 16);
+    ctx.fillStyle = "#9c5837";
+    ctx.fillRect(x + 24, y + 19, 5, 9);
+    ctx.fillStyle = "#d99b58";
+    ctx.fillRect(x + 24, y + 18, 5, 2);
 
-    ctx.fillRect(player.x + 18, player.y + 5, 3, 3);
+    ctx.strokeStyle = "#472d2a";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 25);
+    ctx.lineTo(x + 4, y + 34);
+    ctx.moveTo(x + 21, y + 24);
+    ctx.lineTo(x + 25, y + 32);
+    ctx.stroke();
 
-    // Legs
-    ctx.fillStyle = "#29232b";
+    ctx.fillStyle = "#b95e36";
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 15);
+    ctx.quadraticCurveTo(x + 14, y + 12, x + 23, y + 16);
+    ctx.lineTo(x + 22, y + 30);
+    ctx.quadraticCurveTo(x + 14, y + 34, x + 6, y + 29);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#e18948";
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 17);
+    ctx.quadraticCurveTo(x + 13, y + 15, x + 18, y + 17);
+    ctx.lineTo(x + 17, y + 28);
+    ctx.lineTo(x + 9, y + 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f1c36e";
+    ctx.fillRect(x + 7, y + 27, 16, 3);
 
-    ctx.fillRect(
-        player.x + 3,
-        player.y + 32,
-        9,
-        10
-    );
+    ctx.fillStyle = "#33252a";
+    ctx.fillRect(x + 8, y + 31, 6, 8);
+    ctx.fillRect(x + 17, y + 31, 6, 8);
+    ctx.fillStyle = "#17141a";
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 38);
+    ctx.lineTo(x + 14, y + 38);
+    ctx.lineTo(x + 15, y + 42);
+    ctx.lineTo(x + 4, y + 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y + 38);
+    ctx.lineTo(x + 23, y + 38);
+    ctx.lineTo(x + 26, y + 42);
+    ctx.lineTo(x + 15, y + 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#d4a56b";
+    ctx.fillRect(x + 5, y + 40, 8, 1);
+    ctx.fillRect(x + 17, y + 40, 7, 1);
 
-    ctx.fillRect(
-        player.x + 17,
-        player.y + 32,
-        9,
-        10
-    );
+    ctx.fillStyle = "#dbad83";
+    ctx.beginPath();
+    ctx.ellipse(x + 15, y + 9, 8.5, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#4a3531";
+    ctx.beginPath();
+    ctx.ellipse(x + 15, y + 6, 10, 7, 0, Math.PI, Math.PI * 2);
+    ctx.lineTo(x + 5, y + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#d17b43";
+    ctx.fillRect(x + 5, y + 8, 20, 3);
+    ctx.fillStyle = "#29343a";
+    ctx.beginPath();
+    ctx.ellipse(x + 16, y + 10, 6.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f3c76e";
+    ctx.fillRect(x + 19, y + 9, 2, 1);
+    ctx.fillStyle = "#fff0bc";
+    ctx.beginPath();
+    ctx.arc(x + 7, y + 7, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 224, 166, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 18);
+    ctx.lineTo(x + 10, y + 25);
+    ctx.moveTo(x + 18, y + 20);
+    ctx.lineTo(x + 18, y + 24);
+    ctx.stroke();
 }
 
 // ==========================================
