@@ -269,6 +269,13 @@ function isColliding(a, b) {
 
 window.addEventListener("keydown", function (event) {
 
+    if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("button, input, textarea, select, [contenteditable='true']")
+    ) {
+        return;
+    }
+
     keys[event.key.toLowerCase()] = true;
 
     // Prevent arrow keys and space from scrolling
@@ -324,6 +331,10 @@ window.addEventListener("keydown", function (event) {
 
 window.addEventListener("keyup", function (event) {
     keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", function () {
+    keys = {};
 });
 
 const restartButton = document.getElementById("restartButton");
