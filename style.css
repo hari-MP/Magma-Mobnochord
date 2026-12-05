@@ -248,8 +248,9 @@ footer {
 }
 @media (max-width: 420px) {
   body { padding: 17px 8px 14px; }
-  .topbar { align-items: flex-start; }
-  .topbar-actions { gap: 6px; }
+  .topbar { align-items: flex-start; flex-wrap: wrap; }
+  .topbar > div:first-child, .topbar-actions { flex: 1 1 100%; min-width: 0; }
+  .topbar-actions { justify-content: flex-end; gap: 6px; }
   .sound-button, .pause-button, .fullscreen-button, .restart-button { gap: 5px; padding: 0 8px; }
   .audio-settings summary { width: 34px; }
   .sound-button { font-size: 0; }
