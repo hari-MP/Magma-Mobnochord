@@ -342,6 +342,10 @@ window.addEventListener("keydown", function (event) {
         togglePause();
     }
 
+    if (event.key.toLowerCase() === "m") {
+        toggleSound();
+    }
+
     // Confirm puzzle
     if (event.key === "Enter" && puzzleOpen) {
         event.preventDefault();
@@ -403,11 +407,13 @@ if (restartButton) {
 
 pauseButton.addEventListener("click", togglePause);
 
-soundButton.addEventListener("click", function () {
+function toggleSound() {
     soundEnabled = !soundEnabled;
     updateSoundButton();
     if (soundEnabled) playSound("success");
-});
+}
+
+soundButton.addEventListener("click", toggleSound);
 
 const gameFrame = document.querySelector(".game-frame");
 fullscreenButton.disabled = !document.fullscreenEnabled ||
