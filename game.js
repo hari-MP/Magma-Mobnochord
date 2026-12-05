@@ -859,35 +859,45 @@ function drawBridge() {
 
     if (!bridge.active) return;
 
-    ctx.fillStyle = "#b4a59a";
+    const bridgeGlow = ctx.createLinearGradient(0, bridge.y - 5, 0, bridge.y + 35);
+    bridgeGlow.addColorStop(0, "rgba(255, 195, 107, 0.3)");
+    bridgeGlow.addColorStop(1, "rgba(255, 87, 30, 0)");
+    ctx.fillStyle = bridgeGlow;
+    ctx.fillRect(bridge.x, bridge.y - 5, bridge.width, 40);
 
-    ctx.fillRect(
-        bridge.x,
-        bridge.y,
-        bridge.width,
-        bridge.height
-    );
+    const plankWidth = 48;
+    for (let i = 0; i < bridge.width; i += plankWidth) {
+        const x = bridge.x + i;
+        const width = Math.min(plankWidth - 3, bridge.width - i);
+        const plank = ctx.createLinearGradient(x, bridge.y, x, bridge.y + bridge.height);
+        plank.addColorStop(0, i % 2 ? "#e1c49b" : "#c5aa8b");
+        plank.addColorStop(1, "#716266");
+        ctx.fillStyle = plank;
+        ctx.fillRect(x, bridge.y, width, bridge.height);
+        ctx.fillStyle = "rgba(255, 239, 195, 0.65)";
+        ctx.fillRect(x, bridge.y, width, 3);
 
-    ctx.fillStyle = "#e2c6a0";
-
-    ctx.fillRect(
-        bridge.x,
-        bridge.y,
-        bridge.width,
-        5
-    );
-
-    // Bridge support lines
-    ctx.strokeStyle = "#74666a";
-    ctx.lineWidth = 3;
-
-    for (let i = 0; i < 7; i++) {
-
-        const x = bridge.x + i * 55;
-
+        ctx.fillStyle = "#52494f";
         ctx.beginPath();
-        ctx.moveTo(x, bridge.y + 5);
-        ctx.lineTo(x + 12, bridge.y + bridge.height);
+        ctx.arc(x + 6, bridge.y + 9, 1.5, 0, Math.PI * 2);
+        ctx.arc(x + width - 6, bridge.y + 9, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(83, 66, 66, 0.72)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 2, bridge.y + 13);
+        ctx.lineTo(x + width - 7, bridge.y + 18);
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#66575b";
+    ctx.lineWidth = 3;
+    for (let support = 0; support < 7; support++) {
+        const x = bridge.x + support * 55;
+        ctx.beginPath();
+        ctx.moveTo(x, bridge.y + 19);
+        ctx.lineTo(x + 12, bridge.y + 28);
         ctx.stroke();
     }
 }
