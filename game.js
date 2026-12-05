@@ -642,6 +642,10 @@ canvas.addEventListener("pointermove", function (event) {
     }
 });
 
+canvas.addEventListener("pointerdown", function () {
+    canvas.focus({ preventScroll: true });
+});
+
 window.addEventListener("pointerup", function () {
     draggingSlider = false;
 });
