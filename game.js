@@ -33,6 +33,87 @@ let draggingSlider = false;
 
 let timer = 48;
 let lastTime = 0;
+let audioContext = null;
+let soundEnabled = true;
+let lastSliderSound = 0;
+
+const soundButton = document.getElementById("soundButton");
+const soundLabel = document.getElementById("soundLabel");
+const gameStatus = document.getElementById("gameStatus");
+const levelValue = document.getElementById("levelValue");
+const levelProgress = document.getElementById("levelProgress");
+const levelProgressFill = document.getElementById("levelProgressFill");
+const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+
+function updateSoundButton() {
+    soundButton.setAttribute("aria-pressed", String(soundEnabled));
+    soundButton.setAttribute("aria-label", soundEnabled ? "Sound on" : "Sound off");
+    soundLabel.textContent = soundEnabled ? "Sound on" : "Sound off";
+}
+
+function playTone(frequency, duration, type, delay, volume, endFrequency) {
+    if (!soundEnabled || !AudioContextConstructor) return;
+
+    if (!audioContext) {
+        audioContext = new AudioContextConstructor();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume().catch(function (error) {
+            console.error("Could not resume game audio:", error);
+        });
+    }
+
+    const start = audioContext.currentTime + delay;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    if (endFrequency) {
+        oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+}
+
+function playSound(name) {
+    const sounds = {
+        jump: [[390, 0.12, "triangle", 0, 0.055, 590]],
+        open: [[330, 0.11, "sine", 0, 0.045], [494, 0.16, "sine", 0.08, 0.04]],
+        tune: [[270 + sliderValue * 5, 0.075, "sine", 0, 0.025]],
+        success: [[392, 0.18, "triangle", 0, 0.06], [523, 0.2, "triangle", 0.12, 0.06], [659, 0.28, "triangle", 0.24, 0.065]],
+        error: [[190, 0.2, "sawtooth", 0, 0.035, 125]],
+        level: [[523, 0.13, "sine", 0, 0.045], [659, 0.13, "sine", 0.11, 0.045], [784, 0.22, "sine", 0.22, 0.05]],
+        lose: [[220, 0.3, "triangle", 0, 0.05, 165], [165, 0.45, "triangle", 0.23, 0.04, 110]],
+        win: [[523, 0.18, "triangle", 0, 0.05], [659, 0.18, "triangle", 0.13, 0.05], [784, 0.18, "triangle", 0.26, 0.05], [1047, 0.42, "triangle", 0.39, 0.06]]
+    };
+
+    (sounds[name] || []).forEach(function (tone) {
+        playTone(tone[0], tone[1], tone[2], tone[3], tone[4], tone[5]);
+    });
+}
+
+function playSliderNote() {
+    const now = performance.now();
+    if (now - lastSliderSound > 75) {
+        lastSliderSound = now;
+        playSound("tune");
+    }
+}
+
+function updateLevelProgress() {
+    const progress = (currentLevel / TOTAL_LEVELS) * 100;
+    levelValue.textContent = String(currentLevel).padStart(2, "0") + " / " + String(TOTAL_LEVELS).padStart(2, "0");
+    levelProgress.setAttribute("aria-valuenow", String(currentLevel));
+    levelProgressFill.style.width = progress + "%";
+}
 
 // ==========================================
 // PLAYER
@@ -164,6 +245,7 @@ let vent = {
 function showMessage(text) {
     message = text;
     messageTimer = 240;
+    gameStatus.textContent = text;
 }
 
 function drawText(text, x, y, size = 18, color = "white") {
@@ -202,8 +284,11 @@ window.addEventListener("keydown", function (event) {
             0,
             Math.min(100, sliderValue + (event.key === "ArrowRight" ? 1 : -1))
         );
+        playSliderNote();
         return;
     }
+
+    if (event.repeat) return;
 
     // Jump
     if (
@@ -247,6 +332,13 @@ if (restartButton) {
     restartButton.addEventListener("click", restartGame);
 }
 
+soundButton.addEventListener("click", function () {
+    soundEnabled = !soundEnabled;
+    updateSoundButton();
+    if (soundEnabled) playSound("success");
+});
+
+updateSoundButton();
 // ==========================================
 // PLAYER MOVEMENT
 // ==========================================
@@ -260,6 +352,7 @@ function jump() {
     ) {
         player.velocityY = player.jumpPower;
         player.onGround = false;
+        playSound("jump");
     }
 }
 
@@ -348,6 +441,7 @@ function interact() {
     if (distance < 90 && !puzzleSolved) {
 
         puzzleOpen = true;
+        playSound("open");
         showMessage(
             "Align the string to the " +
             levels[currentLevel].ratioText +
@@ -386,6 +480,8 @@ function updateSlider(mouseX) {
         0,
         Math.min(100, sliderValue)
     );
+
+    playSliderNote();
 }
 
 canvas.addEventListener("mousedown", function (event) {
@@ -433,11 +529,13 @@ function checkPuzzle() {
         puzzleSolved = true;
         puzzleOpen = false;
         bridge.active = true;
+        playSound("success");
 
         showMessage("RESONANCE SUCCESSFUL! Bridge activated.");
 
     } else {
 
+        playSound("error");
         showMessage("Incorrect ratio. Adjust the string and try again.");
     }
 }
@@ -879,9 +977,11 @@ function checkExit() {
     if (player.x + player.width >= 850) {
 
         if (currentLevel < TOTAL_LEVELS) {
+            playSound("level");
             startLevel(currentLevel + 1);
         } else {
             gameState = "won";
+            playSound("win");
         }
     }
 }
@@ -894,6 +994,7 @@ function startLevel(levelNumber) {
 
     currentLevel = levelNumber;
     const level = levels[currentLevel];
+    updateLevelProgress();
 
     player.x = 100;
     player.y = 380;
@@ -927,6 +1028,7 @@ function loseGame(reason) {
     if (gameState !== "playing") return;
 
     gameState = "lost";
+    playSound("lose");
     showMessage(reason);
 }
 

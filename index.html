@@ -15,14 +15,21 @@
                 <p class="eyebrow">A FIVE-CHAMBER PUZZLE PLATFORMER</p>
                 <h1>MAGMA <span>MONOCHORD</span></h1>
             </div>
-            <button class="restart-button" id="restartButton" type="button">
-                Restart game
-            </button>
+            <div class="topbar-actions">
+                <button class="sound-button" id="soundButton" type="button"
+                    aria-label="Sound on" aria-pressed="true">
+                    <span class="sound-icon" aria-hidden="true">♫</span>
+                    <span id="soundLabel">Sound on</span>
+                </button>
+                <button class="restart-button" id="restartButton" type="button">
+                    <span aria-hidden="true">↻</span> Restart
+                </button>
+            </div>
         </header>
 
         <main>
             <div class="game-frame">
-                <canvas id="gameCanvas" width="960" height="540"
+                <canvas id="gameCanvas" width="960" height="540" tabindex="0"
                     aria-label="Magma Monochord game. Move with A and D, jump, solve the monochord puzzle, and cross the bridge.">
                     Your browser does not support HTML5 Canvas.
                 </canvas>
@@ -31,21 +38,31 @@
             <section class="below-game" aria-label="Game objective">
                 <div class="objective">
                     <span class="status-dot" aria-hidden="true"></span>
-                    <p>Solve each resonance puzzle, activate the bridge, and reach the exit to advance.</p>
+                    <p id="gameStatus" role="status" aria-live="polite">
+                        Solve each resonance puzzle, activate the bridge, and reach the exit to advance.
+                    </p>
+                </div>
+                <div class="level-progress">
+                    <span class="progress-label">CHAMBER <strong id="levelValue">01 / 05</strong></span>
+                    <div class="progress-track" id="levelProgress" role="progressbar"
+                        aria-label="Chamber progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+                        <span id="levelProgressFill"></span>
+                    </div>
                 </div>
             </section>
 
             <nav class="controls" aria-label="Game controls">
-                <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
-                <span><kbd>W</kbd> / <kbd>Space</kbd> Jump</span>
-                <span><kbd>E</kbd> Interact</span>
-                <span>Mouse drag Adjust puzzle</span>
+                <span class="controls-title">HOW TO PLAY</span>
+                <span><kbd>A</kbd><kbd>D</kbd><i>or</i><kbd>←</kbd><kbd>→</kbd> Move</span>
+                <span><kbd>W</kbd><i>or</i><kbd>Space</kbd> Jump</span>
+                <span><kbd>E</kbd> Tune console</span>
+                <span><kbd>←</kbd><kbd>→</kbd> / drag Tune string</span>
                 <span><kbd>Enter</kbd> Confirm</span>
-                <span><kbd>R</kbd> Restart</span>
+                <span><kbd>Esc</kbd> Close puzzle</span>
             </nav>
         </main>
 
-        <footer>© 2026 Magma Monochord · Five levels of volcanic resonance</footer>
+        <footer><span class="footer-mark" aria-hidden="true">◆</span> Five chambers. One perfect resonance.</footer>
     </div>
 
     <script src="game.js"></script>
