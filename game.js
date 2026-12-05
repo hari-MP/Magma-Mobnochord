@@ -1040,37 +1040,48 @@ function drawVent() {
 
     if (!levels[currentLevel].ventEnabled) return;
 
-    ctx.fillStyle = "#25232b";
+    const heat = ctx.createRadialGradient(vent.x + 18, vent.y + 3, 1, vent.x + 18, vent.y + 3, 40);
+    heat.addColorStop(0, "rgba(255, 91, 26, 0.6)");
+    heat.addColorStop(1, "rgba(255, 91, 26, 0)");
+    ctx.fillStyle = heat;
+    ctx.fillRect(vent.x - 20, vent.y - 20, 75, 65);
 
-    ctx.fillRect(
-        vent.x,
-        vent.y,
-        vent.width,
-        vent.height
-    );
-
-    // Glowing vent top
-    ctx.fillStyle = "#ff5b1a";
-
-    ctx.fillRect(
-        vent.x + 5,
-        vent.y,
-        vent.width - 10,
-        8
-    );
-
-    // Heat effect
-    ctx.strokeStyle = "#ff8a35";
-    ctx.lineWidth = 2;
-
+    ctx.fillStyle = "#201d25";
     ctx.beginPath();
+    ctx.moveTo(vent.x - 3, vent.y + vent.height);
+    ctx.lineTo(vent.x + 2, vent.y + 8);
+    ctx.lineTo(vent.x + 10, vent.y + 3);
+    ctx.lineTo(vent.x + 18, vent.y + 7);
+    ctx.lineTo(vent.x + 26, vent.y);
+    ctx.lineTo(vent.x + 37, vent.y + 10);
+    ctx.lineTo(vent.x + vent.width + 3, vent.y + vent.height);
+    ctx.closePath();
+    ctx.fill();
 
-    ctx.moveTo(vent.x + 10, vent.y - 5);
-    ctx.lineTo(vent.x + 5, vent.y - 15);
+    ctx.strokeStyle = "#51434a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(vent.x + 8, vent.y + 17);
+    ctx.lineTo(vent.x + 13, vent.y + 26);
+    ctx.lineTo(vent.x + 7, vent.y + 34);
+    ctx.moveTo(vent.x + 27, vent.y + 12);
+    ctx.lineTo(vent.x + 23, vent.y + 23);
+    ctx.lineTo(vent.x + 31, vent.y + 33);
+    ctx.stroke();
 
-    ctx.moveTo(vent.x + 25, vent.y - 5);
-    ctx.lineTo(vent.x + 30, vent.y - 15);
+    const pulse = 0.55 + Math.sin(Date.now() / 120) * 0.2;
+    ctx.fillStyle = `rgba(255, 103, 27, ${pulse})`;
+    ctx.beginPath();
+    ctx.ellipse(vent.x + 18, vent.y + 7, 11, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
 
+    ctx.strokeStyle = "rgba(255, 160, 63, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(vent.x + 9, vent.y + 2);
+    ctx.quadraticCurveTo(vent.x + 4, vent.y - 9, vent.x + 10, vent.y - 18);
+    ctx.moveTo(vent.x + 22, vent.y + 1);
+    ctx.quadraticCurveTo(vent.x + 31, vent.y - 10, vent.x + 25, vent.y - 20);
     ctx.stroke();
 }
 
