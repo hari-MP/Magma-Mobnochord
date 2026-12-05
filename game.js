@@ -1091,19 +1091,25 @@ function drawVent() {
 
 function drawFog() {
 
-    if (!levels[currentLevel].fog) return;
+    if (levels[currentLevel].fog) {
+        const fogGradient = ctx.createLinearGradient(300, 0, 850, 0);
+        fogGradient.addColorStop(0, "rgba(190,190,190,0)");
+        fogGradient.addColorStop(0.5, "rgba(170,190,198,0.08)");
+        fogGradient.addColorStop(1, "rgba(190,190,190,0.24)");
+        ctx.fillStyle = fogGradient;
+        ctx.fillRect(300, 100, 660, 330);
+    }
 
-    const fogGradient = ctx.createLinearGradient(
-        300, 0, 850, 0
-    );
-
-    fogGradient.addColorStop(0, "rgba(190,190,190,0)");
-    fogGradient.addColorStop(0.5, "rgba(170,170,170,0.12)");
-    fogGradient.addColorStop(1, "rgba(190,190,190,0.3)");
-
-    ctx.fillStyle = fogGradient;
-
-    ctx.fillRect(300, 100, 660, 330);
+    const time = Date.now() / 1000;
+    for (let ash = 0; ash < 16; ash++) {
+        const x = (ash * 73 + time * (8 + ash % 4)) % WIDTH;
+        const y = 110 + ((ash * 47 + time * (12 + ash % 3)) % 320);
+        const flicker = 0.3 + (Math.sin(time * 2 + ash) + 1) * 0.25;
+        ctx.fillStyle = `rgba(255, ${130 + ash % 3 * 25}, 75, ${flicker})`;
+        ctx.beginPath();
+        ctx.arc(x, y, ash % 4 === 0 ? 1.8 : 1, 0, Math.PI * 2);
+        ctx.fill();
+    }
 }
 
 // ==========================================
