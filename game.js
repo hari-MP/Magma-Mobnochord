@@ -910,10 +910,13 @@ function drawPlayer() {
 
     const x = player.x;
     const y = player.y;
+    const moving = player.onGround && (keys["a"] || keys["d"] || keys["arrowleft"] || keys["arrowright"]);
+    const stride = moving ? Math.sin(Date.now() / 75) * 3 : 0;
+    const bodyBob = moving ? Math.abs(Math.sin(Date.now() / 75)) * 1.5 : Math.sin(Date.now() / 420) * 0.6;
 
     ctx.fillStyle = "rgba(15, 10, 13, 0.35)";
     ctx.beginPath();
-    ctx.ellipse(x + 14, y + 42, 16, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 14, y + 42, 16 - bodyBob, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#49352f";
@@ -927,10 +930,10 @@ function drawPlayer() {
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(x + 8, y + 25);
-    ctx.lineTo(x + 4, y + 34);
-    ctx.moveTo(x + 21, y + 24);
-    ctx.lineTo(x + 25, y + 32);
+    ctx.moveTo(x + 8, y + 25 - bodyBob);
+    ctx.lineTo(x + 4 - stride, y + 34);
+    ctx.moveTo(x + 21, y + 24 - bodyBob);
+    ctx.lineTo(x + 25 + stride, y + 32);
     ctx.stroke();
 
     ctx.fillStyle = "#b95e36";
@@ -953,21 +956,21 @@ function drawPlayer() {
     ctx.fillRect(x + 7, y + 27, 16, 3);
 
     ctx.fillStyle = "#33252a";
-    ctx.fillRect(x + 8, y + 31, 6, 8);
-    ctx.fillRect(x + 17, y + 31, 6, 8);
+    ctx.fillRect(x + 8 + stride, y + 31, 6, 8);
+    ctx.fillRect(x + 17 - stride, y + 31, 6, 8);
     ctx.fillStyle = "#17141a";
     ctx.beginPath();
-    ctx.moveTo(x + 6, y + 38);
-    ctx.lineTo(x + 14, y + 38);
-    ctx.lineTo(x + 15, y + 42);
-    ctx.lineTo(x + 4, y + 42);
+    ctx.moveTo(x + 6 + stride, y + 38);
+    ctx.lineTo(x + 14 + stride, y + 38);
+    ctx.lineTo(x + 15 + stride, y + 42);
+    ctx.lineTo(x + 4 + stride, y + 42);
     ctx.closePath();
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(x + 16, y + 38);
-    ctx.lineTo(x + 23, y + 38);
-    ctx.lineTo(x + 26, y + 42);
-    ctx.lineTo(x + 15, y + 42);
+    ctx.moveTo(x + 16 - stride, y + 38);
+    ctx.lineTo(x + 23 - stride, y + 38);
+    ctx.lineTo(x + 26 - stride, y + 42);
+    ctx.lineTo(x + 15 - stride, y + 42);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = "#d4a56b";
