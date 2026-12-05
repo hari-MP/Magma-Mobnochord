@@ -58,7 +58,7 @@ h1 {
 }
 h1 span { color: var(--orange); }
 .topbar-actions { display: flex; gap: 9px; }
-.sound-button, .restart-button {
+.sound-button, .pause-button, .restart-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -72,17 +72,18 @@ h1 span { color: var(--orange); }
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease, transform .18s ease;
 }
-.sound-button { background: rgba(34, 29, 34, .82); }
+.sound-button, .pause-button { background: rgba(34, 29, 34, .82); }
+.pause-button { border: 1px solid var(--line); }
 .restart-button {
   border-color: rgba(255, 122, 50, .4);
   background: linear-gradient(135deg, #713c2e, #492b2b);
 }
-.sound-button:hover, .restart-button:hover {
+.sound-button:hover, .pause-button:hover, .restart-button:hover {
   border-color: rgba(255, 195, 107, .72);
   background-color: #3a2928;
   transform: translateY(-1px);
 }
-.sound-button:focus-visible, .restart-button:focus-visible, canvas:focus-visible {
+.sound-button:focus-visible, .pause-button:focus-visible, .restart-button:focus-visible, canvas:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -185,7 +186,7 @@ footer {
   .topbar { align-items: center; gap: 12px; margin-bottom: 15px; }
   .eyebrow { font-size: 8px; }
   h1 { font-size: clamp(28px, 6vw, 38px); }
-  .sound-button, .restart-button { min-height: 38px; padding: 0 10px; font-size: 11px; }
+  .sound-button, .pause-button, .restart-button { min-height: 38px; padding: 0 10px; font-size: 11px; }
   .below-game { grid-template-columns: 1fr; gap: 13px; padding: 13px 14px; }
   .level-progress { max-width: none; }
   .controls { gap: 10px 13px; padding: 12px; }
@@ -194,7 +195,7 @@ footer {
   body { padding: 17px 8px 14px; }
   .topbar { align-items: flex-start; }
   .topbar-actions { gap: 6px; }
-  .sound-button, .restart-button { gap: 5px; padding: 0 8px; }
+  .sound-button, .pause-button, .restart-button { gap: 5px; padding: 0 8px; }
   .sound-button { font-size: 0; }
   .sound-icon { font-size: 17px; }
 }

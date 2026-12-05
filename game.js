@@ -39,6 +39,7 @@ let lastSliderSound = 0;
 
 const soundButton = document.getElementById("soundButton");
 const soundLabel = document.getElementById("soundLabel");
+const pauseButton = document.getElementById("pauseButton");
 const gameStatus = document.getElementById("gameStatus");
 const levelValue = document.getElementById("levelValue");
 const levelProgress = document.getElementById("levelProgress");
@@ -311,6 +312,10 @@ window.addEventListener("keydown", function (event) {
         interact();
     }
 
+    if (event.key.toLowerCase() === "p") {
+        togglePause();
+    }
+
     // Confirm puzzle
     if (event.key === "Enter" && puzzleOpen) {
         event.preventDefault();
@@ -342,6 +347,8 @@ const restartButton = document.getElementById("restartButton");
 if (restartButton) {
     restartButton.addEventListener("click", restartGame);
 }
+
+pauseButton.addEventListener("click", togglePause);
 
 soundButton.addEventListener("click", function () {
     soundEnabled = !soundEnabled;
@@ -1308,8 +1315,24 @@ function loseGame(reason) {
 function restartGame() {
 
     gameState = "playing";
+    pauseButton.textContent = "Pause";
+    pauseButton.setAttribute("aria-label", "Pause game");
     startLevel(1);
     showMessage("Game restarted! Find the monochord.");
+}
+
+function togglePause() {
+    if (gameState === "playing") {
+        gameState = "paused";
+        pauseButton.textContent = "Resume";
+        pauseButton.setAttribute("aria-label", "Resume game");
+        showMessage("Game paused.");
+    } else if (gameState === "paused") {
+        gameState = "playing";
+        pauseButton.textContent = "Pause";
+        pauseButton.setAttribute("aria-label", "Pause game");
+        showMessage("Back to the expedition.");
+    }
 }
 
 // ==========================================
@@ -1368,6 +1391,10 @@ function draw() {
     drawHUD();
 
     drawPuzzle();
+
+    if (gameState === "paused") {
+        drawOverlay("PAUSED", "The cave can wait.", "Press P or choose Resume.");
+    }
 
     // Message bar
     if (messageTimer > 0) {
